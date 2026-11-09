@@ -24,10 +24,11 @@ cli_demo.py                 Demo por terminal, sin credenciales de WhatsApp
 src/
   logger.py                 Logging compartido
   whatsapp_client.py         Cliente de WhatsApp Cloud API (envío + verificación de firma)
-  knowledge_base.py          Catálogo de servicios y textos bilingües
-  conversation.py            Máquina de estados de la conversación
+  knowledge_base.py          Carga el perfil de negocio activo y expone textos bilingües
+  conversation.py            Máquina de estados de la conversación (catálogo dinámico)
   appointments.py            Persistencia de citas/leads (SQLite)
   google_api.py               Integración con Google Business Profile / Maps
+data/businesses/            Perfiles de negocio (catálogo de servicios por vertical)
 tests/                      Pruebas automatizadas (pytest)
 ```
 
@@ -35,6 +36,31 @@ El motor de conversación (`src/conversation.py`) es independiente del
 transporte: recibe texto (o el id de un botón/lista) y devuelve mensajes
 de salida. Esto permite reutilizarlo tanto desde el webhook real de
 WhatsApp (`app.py`) como desde la demo de terminal (`cli_demo.py`).
+
+### Multi-negocio / multi-vertical (perfiles)
+
+El catálogo de servicios **no** está hardcodeado en el código: se carga en
+tiempo de arranque desde `data/businesses/<BUSINESS_PROFILE>.json`, según
+la variable de entorno `BUSINESS_PROFILE` (por defecto `handy_glass_door`).
+Esto permite reutilizar el mismo motor de conversación para otros
+verticales de negocios de servicio local sin tocar código Python — por
+ejemplo `data/businesses/plumbing_template.json` es un segundo perfil de
+ejemplo (plomería) que demuestra el patrón.
+
+Para lanzar el chatbot para un negocio/vertical nuevo:
+
+1. Crea `data/businesses/<slug>.json` con una lista `services`, cada uno
+   con `id`, `name_es`, `name_en`, `desc_es`, `desc_en` (y opcionalmente
+   `short_es`/`short_en` para los títulos cortos de la lista de WhatsApp).
+2. En el `.env` de esa instancia, define `BUSINESS_PROFILE=<slug>` junto
+   con los datos de contacto (`BUSINESS_NAME`, `BUSINESS_PHONE`, etc.) —
+   los datos de contacto siguen yendo por variables de entorno porque
+   varían por negocio aunque compartan el mismo vertical/perfil.
+
+Los `service_id` que selecciona el cliente (y que terminan en la tabla
+`appointments` y en `extract_lead_json`) se derivan automáticamente del
+perfil cargado, igual que las opciones numeradas y los botones/listas de
+WhatsApp.
 
 ### Flujo de la conversación
 

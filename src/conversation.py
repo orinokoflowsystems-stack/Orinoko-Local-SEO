@@ -28,18 +28,31 @@ AGENT_KEYWORDS = {
 MENU_KEYWORDS = {"menu", "menú", "inicio", "start", "hola", "hi", "hello"}
 CANCEL_KEYWORDS = {"cancelar", "cancel"}
 
-MAP_INPUT_TO_SERVICE = {
-    "1": "sliding_door_repair",
-    "2": "glass_replacement",
-    "3": "rescreen",
-    "4": "patio_door_installation",
-    "5": "screen_installation",
-    "svc_sliding_door_repair": "sliding_door_repair",
-    "svc_glass_replacement": "glass_replacement",
-    "svc_rescreen": "rescreen",
-    "svc_patio_door_installation": "patio_door_installation",
-    "svc_screen_installation": "screen_installation"
-}
+NUMBER_EMOJIS = ["1️⃣", "2️⃣", "3️⃣", "4️⃣", "5️⃣", "6️⃣", "7️⃣", "8️⃣", "9️⃣", "🔟"]
+
+
+def _service_icon(index: int) -> str:
+    if index < len(NUMBER_EMOJIS):
+        return NUMBER_EMOJIS[index]
+    return f"{index + 1}."
+
+
+def _build_service_index() -> Dict[str, str]:
+    """Mapea entradas de usuario (número de opción o id de lista) a service_id.
+
+    Se construye dinámicamente a partir de `kb.SERVICES`, que a su vez se
+    carga del perfil de negocio activo (`config.BUSINESS_PROFILE`). Así el
+    motor de conversación soporta cualquier catálogo de servicios sin
+    cambios de código.
+    """
+    mapping: Dict[str, str] = {}
+    for i, service in enumerate(kb.SERVICES, start=1):
+        mapping[str(i)] = service["id"]
+        mapping[f"svc_{service['id']}"] = service["id"]
+    return mapping
+
+
+MAP_INPUT_TO_SERVICE = _build_service_index()
 
 @dataclass
 class Session:
@@ -129,59 +142,38 @@ def _price_response(session: Session) -> str:
     return "El costo depende de las medidas y el daño exacto, por lo que es necesaria una visita de inspección o una foto para darte un estimado preciso. 😊"
 
 def _triage_message(session: Session) -> OutgoingMessage:
-    if session.language == "en":
+    lang = session.language
+    lines: List[str] = []
+    rows: List[Dict] = []
+    for i, service in enumerate(kb.SERVICES):
+        icon = _service_icon(i)
+        name = service["name_en"] if lang == "en" else service["name_es"]
+        desc = service["desc_en"] if lang == "en" else service["desc_es"]
+        lines.append(f"{icon} {name} ({desc})")
+        short_title = (service.get("short_en") if lang == "en" else service.get("short_es")) or name
+        rows.append({"id": f"svc_{service['id']}", "title": short_title})
+
+    if lang == "en":
         body = (
-            "👋 Hi! Welcome to *Handy Glass & Door LLC* (HGD Sliding Door Repair).\n"
-            "Which service are you interested in today?\n\n"
-            "1️⃣ Sliding glass door repairs (wheels, tracks, locks)\n"
-            "2️⃣ Glass replacements (broken/foggy glass for doors/windows)\n"
-            "3️⃣ Rescreen services (screen mesh replacement)\n"
-            "4️⃣ Sliding patio door installations\n"
-            "5️⃣ Window and door screens"
+            f"👋 Hi! Welcome to *{config.BUSINESS_NAME}*.\n"
+            "Which service are you interested in today?\n\n" + "\n".join(lines)
         )
         return OutgoingMessage(
             kind="list",
             body=body,
             list_button_text="Select Service",
-            list_sections=[
-                {
-                    "title": "Services",
-                    "rows": [
-                        {"id": "svc_sliding_door_repair", "title": "Sliding Door Repair"},
-                        {"id": "svc_glass_replacement", "title": "Glass Replacement"},
-                        {"id": "svc_rescreen", "title": "Rescreen Service"},
-                        {"id": "svc_patio_door_installation", "title": "Patio Door Installation"},
-                        {"id": "svc_screen_installation", "title": "Window & Door Screens"},
-                    ]
-                }
-            ]
+            list_sections=[{"title": "Services", "rows": rows}],
         )
     else:
         body = (
-            "👋 ¡Hola! Bienvenido a *Handy Glass & Door LLC* (HGD Sliding Door Repair).\n"
-            "¿En qué servicio estás interesado hoy?\n\n"
-            "1️⃣ Reparación de puertas corredizas (ruedas, rieles, cerraduras)\n"
-            "2️⃣ Reemplazo de vidrios (rotos o empañados en puertas/ventanas)\n"
-            "3️⃣ Servicio de Rescreen (cambio de mallas mosquiteras)\n"
-            "4️⃣ Instalación de puertas corredizas de patio nuevas\n"
-            "5️⃣ Mosquiteros para ventanas y puertas"
+            f"👋 ¡Hola! Bienvenido a *{config.BUSINESS_NAME}*.\n"
+            "¿En qué servicio estás interesado hoy?\n\n" + "\n".join(lines)
         )
         return OutgoingMessage(
             kind="list",
             body=body,
             list_button_text="Elegir servicio",
-            list_sections=[
-                {
-                    "title": "Servicios",
-                    "rows": [
-                        {"id": "svc_sliding_door_repair", "title": "Reparación Puerta Corrediza"},
-                        {"id": "svc_glass_replacement", "title": "Reemplazo de Vidrio"},
-                        {"id": "svc_rescreen", "title": "Servicio de Rescreen"},
-                        {"id": "svc_patio_door_installation", "title": "Instalación Puerta Patio"},
-                        {"id": "svc_screen_installation", "title": "Mosquiteros Ventana/Puerta"},
-                    ]
-                }
-            ]
+            list_sections=[{"title": "Servicios", "rows": rows}],
         )
 
 def extract_lead_json(session: Session) -> str:
@@ -389,8 +381,8 @@ def handle_message(session: Session, raw_text: str) -> List[OutgoingMessage]:
         
         closure_msg = _t(
             session,
-            f"✅ ¡Cita confirmada! Tu número de folio es *{folio}*. Un técnico de Handy Glass & Door LLC se pondrá en contacto contigo pronto para coordinar los detalles. ¡Gracias! 😊",
-            f"✅ Appointment confirmed! Your confirmation number is *{folio}*. A technician from Handy Glass & Door LLC will contact you shortly to coordinate the details. Thank you! 😊"
+            f"✅ ¡Cita confirmada! Tu número de folio es *{folio}*. Un técnico de {config.BUSINESS_NAME} se pondrá en contacto contigo pronto para coordinar los detalles. ¡Gracias! 😊",
+            f"✅ Appointment confirmed! Your confirmation number is *{folio}*. A technician from {config.BUSINESS_NAME} will contact you shortly to coordinate the details. Thank you! 😊"
         )
         return [OutgoingMessage(kind="text", body=closure_msg)]
 

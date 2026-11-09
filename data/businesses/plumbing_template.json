@@ -1,0 +1,50 @@
+{
+  "vertical": "Plomería residencial y comercial / Residential & commercial plumbing (ejemplo/template)",
+  "services": [
+    {
+      "id": "leak_repair",
+      "name_es": "Reparación de fugas de agua",
+      "name_en": "Water leak repair",
+      "short_es": "Reparación de Fugas",
+      "short_en": "Leak Repair",
+      "desc_es": "Detección y reparación de fugas en tuberías, conexiones y accesorios.",
+      "desc_en": "Detection and repair of leaks in pipes, connections and fixtures."
+    },
+    {
+      "id": "drain_cleaning",
+      "name_es": "Destape de drenajes",
+      "name_en": "Drain cleaning",
+      "short_es": "Destape de Drenajes",
+      "short_en": "Drain Cleaning",
+      "desc_es": "Eliminación de obstrucciones en drenajes de cocina, baño y desagües principales.",
+      "desc_en": "Clearing clogs in kitchen, bathroom and main line drains."
+    },
+    {
+      "id": "water_heater",
+      "name_es": "Instalación y reparación de calentadores de agua",
+      "name_en": "Water heater installation/repair",
+      "short_es": "Calentadores de Agua",
+      "short_en": "Water Heaters",
+      "desc_es": "Instalación, mantenimiento y reparación de calentadores de agua convencionales y sin tanque.",
+      "desc_en": "Installation, maintenance and repair of tank and tankless water heaters."
+    },
+    {
+      "id": "fixture_installation",
+      "name_es": "Instalación de llaves, inodoros y lavamanos",
+      "name_en": "Faucet, toilet and sink installation",
+      "short_es": "Instalación de Accesorios",
+      "short_en": "Fixture Installation",
+      "desc_es": "Instalación y reemplazo de llaves, inodoros, lavamanos y grifería en general.",
+      "desc_en": "Installation and replacement of faucets, toilets, sinks and general fixtures."
+    },
+    {
+      "id": "pipe_repiping",
+      "name_es": "Repiping y reparación de tuberías",
+      "name_en": "Repiping and pipe repair",
+      "short_es": "Repiping",
+      "short_en": "Repiping",
+      "desc_es": "Reemplazo parcial o total de tuberías dañadas, corroídas o con fugas recurrentes.",
+      "desc_en": "Partial or full replacement of damaged, corroded or chronically leaking pipes."
+    }
+  ]
+}

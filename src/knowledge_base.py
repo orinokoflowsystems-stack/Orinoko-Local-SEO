@@ -1,59 +1,39 @@
 """
-Base de conocimiento bilingüe (ES/EN) del chatbot de Handy Glass & Door LLC
-(HGD Sliding Door Repair - https://hgdslidingdoor-repair.com).
+Base de conocimiento bilingüe (ES/EN) del motor de conversación.
 
-Contiene los servicios ofrecidos, textos de bienvenida/menú y preguntas
-frecuentes usados por el motor de conversación. Los datos de contacto y
-horario provienen de `config.py` (variables de entorno) para que puedan
-actualizarse sin tocar código.
+El catálogo de servicios se carga dinámicamente desde un "perfil de
+negocio" (archivo JSON en `data/businesses/`) seleccionado con la
+variable de entorno `BUSINESS_PROFILE` (ver `config.py`). Esto permite
+reutilizar el mismo motor de conversación para distintos verticales de
+negocios de servicio local (vidrios y puertas, plomería, HVAC, etc.)
+agregando solo un nuevo archivo de perfil, sin tocar código.
 
-Nota: el catálogo de servicios se definió a partir de la información
-proporcionada directamente para este proyecto. Si el sitio web cambia
-o agrega servicios, actualiza `SERVICES` a continuación.
+Los datos de contacto/horario del negocio (nombre, teléfono, correo,
+área de servicio) siguen viniendo de `config.py` (variables de entorno),
+ya que esos varían por instancia del negocio aunque compartan el mismo
+perfil/vertical.
 """
+import json
+import os
 from typing import Dict, List
 
 from config import config
 
-# Identificadores estables usados como `service_id` en toda la app.
-SERVICES: List[Dict] = [
-    {
-        "id": "sliding_door_repair",
-        "name_es": "Reparación de puertas corredizas de vidrio",
-        "name_en": "Sliding glass door repair",
-        "desc_es": "Ajuste y reparación de rieles, rodamientos, cerraduras y manijas de puertas corredizas.",
-        "desc_en": "Track, roller, lock and handle adjustment and repair for sliding glass doors.",
-    },
-    {
-        "id": "glass_replacement",
-        "name_es": "Reemplazo de vidrios para puertas y ventanas",
-        "name_en": "Glass replacement for doors and windows",
-        "desc_es": "Reemplazo de vidrios rotos, empañados o dañados en puertas y ventanas, incluyendo vidrio de impacto.",
-        "desc_en": "Replacement of broken, foggy or damaged glass in doors and windows, including impact glass.",
-    },
-    {
-        "id": "rescreen",
-        "name_es": "Servicio de reescreen (cambio de malla)",
-        "name_en": "Rescreen service",
-        "desc_es": "Cambio de malla/mosquitero en marcos existentes de puertas, ventanas y patios.",
-        "desc_en": "Screen mesh replacement on existing frames for doors, windows and patio enclosures.",
-    },
-    {
-        "id": "patio_door_installation",
-        "name_es": "Instalación de puertas corredizas de patio",
-        "name_en": "Sliding patio door installation",
-        "desc_es": "Instalación completa de puertas corredizas de patio nuevas.",
-        "desc_en": "Full installation of new sliding patio doors.",
-    },
-    {
-        "id": "screen_installation",
-        "name_es": "Instalación de mosquiteros para puertas y ventanas",
-        "name_en": "Screen installation for doors and windows",
-        "desc_es": "Instalación de mosquiteros nuevos a la medida para puertas y ventanas.",
-        "desc_en": "New custom-fit screen installation for doors and windows.",
-    },
-]
+BUSINESS_PROFILES_DIR = os.path.join(
+    os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "data", "businesses"
+)
 
+
+def _load_profile(profile_slug: str) -> Dict:
+    path = os.path.join(BUSINESS_PROFILES_DIR, f"{profile_slug}.json")
+    with open(path, "r", encoding="utf-8") as f:
+        return json.load(f)
+
+
+_PROFILE = _load_profile(config.BUSINESS_PROFILE)
+
+# Identificadores estables usados como `service_id` en toda la app.
+SERVICES: List[Dict] = _PROFILE["services"]
 SERVICE_BY_ID = {s["id"]: s for s in SERVICES}
 
 
@@ -96,8 +76,8 @@ def business_info_text(lang: str) -> str:
 
 
 WELCOME_TEXT = (
-    "👋 ¡Hola! Bienvenido/a a *Handy Glass & Door LLC* (HGD Sliding Door Repair).\n"
-    "Hello! Welcome to *Handy Glass & Door LLC* (HGD Sliding Door Repair).\n\n"
+    f"👋 ¡Hola! Bienvenido/a a *{config.BUSINESS_NAME}*.\n"
+    f"Hello! Welcome to *{config.BUSINESS_NAME}*.\n\n"
     "¿En qué idioma prefieres continuar? / Which language would you like to continue in?\n"
     "1️⃣ Español\n"
     "2️⃣ English"

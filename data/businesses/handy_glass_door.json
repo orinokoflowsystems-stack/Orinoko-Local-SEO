@@ -1,0 +1,50 @@
+{
+  "vertical": "Reparación de puertas corredizas y vidrios / Sliding door & glass repair",
+  "services": [
+    {
+      "id": "sliding_door_repair",
+      "name_es": "Reparación de puertas corredizas de vidrio",
+      "name_en": "Sliding glass door repair",
+      "short_es": "Reparación Puerta Corrediza",
+      "short_en": "Sliding Door Repair",
+      "desc_es": "Ajuste y reparación de rieles, rodamientos, cerraduras y manijas de puertas corredizas.",
+      "desc_en": "Track, roller, lock and handle adjustment and repair for sliding glass doors."
+    },
+    {
+      "id": "glass_replacement",
+      "name_es": "Reemplazo de vidrios para puertas y ventanas",
+      "name_en": "Glass replacement for doors and windows",
+      "short_es": "Reemplazo de Vidrio",
+      "short_en": "Glass Replacement",
+      "desc_es": "Reemplazo de vidrios rotos, empañados o dañados en puertas y ventanas, incluyendo vidrio de impacto.",
+      "desc_en": "Replacement of broken, foggy or damaged glass in doors and windows, including impact glass."
+    },
+    {
+      "id": "rescreen",
+      "name_es": "Servicio de reescreen (cambio de malla)",
+      "name_en": "Rescreen service",
+      "short_es": "Servicio de Rescreen",
+      "short_en": "Rescreen Service",
+      "desc_es": "Cambio de malla/mosquitero en marcos existentes de puertas, ventanas y patios.",
+      "desc_en": "Screen mesh replacement on existing frames for doors, windows and patio enclosures."
+    },
+    {
+      "id": "patio_door_installation",
+      "name_es": "Instalación de puertas corredizas de patio",
+      "name_en": "Sliding patio door installation",
+      "short_es": "Instalación Puerta Patio",
+      "short_en": "Patio Door Installation",
+      "desc_es": "Instalación completa de puertas corredizas de patio nuevas.",
+      "desc_en": "Full installation of new sliding patio doors."
+    },
+    {
+      "id": "screen_installation",
+      "name_es": "Instalación de mosquiteros para puertas y ventanas",
+      "name_en": "Screen installation for doors and windows",
+      "short_es": "Mosquiteros Ventana/Puerta",
+      "short_en": "Window & Door Screens",
+      "desc_es": "Instalación de mosquiteros nuevos a la medida para puertas y ventanas.",
+      "desc_en": "New custom-fit screen installation for doors and windows."
+    }
+  ]
+}

@@ -17,6 +17,14 @@ except ImportError:
 class Config:
     """Configuración compartida por los distintos módulos del proyecto."""
 
+    # --- Perfil de negocio activo (catálogo de servicios) ---
+    # Selecciona el archivo data/businesses/<BUSINESS_PROFILE>.json que
+    # define el catálogo de servicios del vertical. Los datos de contacto
+    # específicos del negocio (nombre, teléfono, horario, etc.) siguen
+    # viniendo de las variables de abajo, ya que varían por instancia aunque
+    # compartan el mismo vertical/perfil.
+    BUSINESS_PROFILE = os.getenv("BUSINESS_PROFILE", "handy_glass_door")
+
     # --- Google APIs (usado por src/google_api.py) ---
     GOOGLE_API_KEY = os.getenv("GOOGLE_API_KEY", "")
     GOOGLE_MAPS_API_KEY = os.getenv("GOOGLE_MAPS_API_KEY", "")
